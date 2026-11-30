@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -7,6 +8,7 @@ use App\Http\Controllers\AdminOrderController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\Auth\AdminLoginController;
+use App\Http\Controllers\PaymentController;
 
 // HALAMAN UTAMA
 Route::get('/', function () {
@@ -22,7 +24,7 @@ Route::get('/', function () {
     };
 });
 
-// LOGIN DAN REGISTER CUSTOMER
+// LOGIN DAN REGISTER
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
@@ -36,7 +38,6 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])
         ->name('register.post');
 
-    // LOGIN ADMIN / STAFF
     Route::get('/admin/login', [AdminLoginController::class, 'create'])
         ->name('admin.login');
 
@@ -100,6 +101,15 @@ Route::middleware(['auth', 'role:keuangan'])
 
         Route::delete('/transactions/{transaction}', [FinanceController::class, 'destroy'])
             ->name('keuangan.transactions.destroy');
+
+        Route::get('/pembayaran', [PaymentController::class, 'index'])
+            ->name('keuangan.pembayaran');
+
+        Route::put('/pembayaran/{order}/approve', [PaymentController::class, 'approve'])
+            ->name('keuangan.pembayaran.approve');
+
+        Route::put('/pembayaran/{order}/reject', [PaymentController::class, 'reject'])
+            ->name('keuangan.pembayaran.reject');
     });
 
 // CUSTOMER
@@ -114,4 +124,7 @@ Route::middleware(['auth', 'role:customer'])
 
         Route::get('/orders', [CustomerController::class, 'orders'])
             ->name('customer.orders');
+
+        Route::post('/orders/{order}/payment', [PaymentController::class, 'submit'])
+            ->name('customer.payment.submit');
     });
